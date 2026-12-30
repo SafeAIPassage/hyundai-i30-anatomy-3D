@@ -1,0 +1,11 @@
+<canvas
+  #canvas
+  class="scene__canvas"
+  [class.scene__canvas--ready]="state() === 'ready'"
+  role="img"
+  [attr.aria-label]="label()"
+  [attr.aria-hidden]="state() === 'ready' ? null : 'true'"
+></canvas>
+<div #safe class="scene__safe">
+  <p class="scene__message" role="status">{{ message() }}</p>
+</div>

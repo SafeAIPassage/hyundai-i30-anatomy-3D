@@ -1,0 +1,144 @@
+<div class="popup__head">
+  <p id="part-popup-name" class="popup__name" aria-live="polite">
+    <span class="popup__name-text" [style.--longest-word]="longestWord()">{{ text().name }}</span>
+  </p>
+  @if (part().pinned) {
+    @if (docked()) {
+      <button
+        type="button"
+        class="popup__icon-button"
+        [attr.aria-label]="ui().previousPart"
+        (click)="step.emit(-1)"
+      >
+        <svg class="popup__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="popup__icon-button"
+        [attr.aria-label]="ui().nextPart"
+        (click)="step.emit(1)"
+      >
+        <svg class="popup__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    }
+    <button
+      type="button"
+      class="popup__icon-button popup__close"
+      [attr.aria-label]="ui().close"
+      (click)="closed.emit($event)"
+    >
+      <svg class="popup__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+  }
+</div>
+
+<div #body class="popup__body">
+  <p id="part-popup-sentence">{{ text().sentence }}</p>
+  <p class="popup__fact">
+    {{ text().fact }}
+    @if (part().expanded && sources().length > 1 && text().factSource; as source) {
+      <sup class="popup__mark"
+        ><span class="popup__hidden">{{ ui().source }} </span>{{ numberOf(source) }}</sup
+      >
+    }
+  </p>
+
+  @if (hasTechnical() || opens() || cutOff()) {
+    <div #actions class="popup__actions">
+      @if (!part().pinned) {
+        <p class="popup__more">
+          {{ part().from === 'list' ? ui().enterForMore : ui().clickForMore }}
+        </p>
+      } @else {
+        @if (hasTechnical()) {
+          <button
+            type="button"
+            class="popup__button"
+            aria-controls="part-popup-technical"
+            [attr.aria-expanded]="part().expanded"
+            (click)="toggleTechnical()"
+          >
+            <svg class="popup__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path [attr.d]="part().expanded ? 'M6 12h12' : 'M6 12h12M12 6v12'" />
+            </svg>
+            {{ ui().technical }}
+          </button>
+        }
+        @if (address(); as href) {
+          <a class="popup__button popup__button--main" [href]="href" (click)="onLookInside($event)">
+            <span
+              >{{ ui().lookInside }}<span class="popup__hidden">: {{ text().name }}</span></span
+            >
+            <svg class="popup__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </a>
+        }
+      }
+    </div>
+  }
+
+  <div id="part-popup-technical" [hidden]="!part().expanded || !hasTechnical()">
+    @if (part().expanded && hasTechnical()) {
+      @if (text().technical?.length) {
+        <ul class="popup__lines">
+          @for (line of text().technical; track $index) {
+            <li class="popup__line">
+              {{ line.text }}
+              @if (sources().length > 1) {
+                <sup class="popup__mark"
+                  ><span class="popup__hidden">{{ ui().source }} </span
+                  >{{ numberOf(line.source) }}</sup
+                >
+              }
+            </li>
+          }
+        </ul>
+      }
+      <p class="popup__sources-title">{{ sources().length > 1 ? ui().sources : ui().source }}</p>
+      <ol class="popup__sources">
+        @for (source of sources(); track source.where; let i = $index) {
+          <li>
+            @if (source.href) {
+              <a
+                class="popup__source"
+                [href]="source.href"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                @if (sources().length > 1) {
+                  <span aria-hidden="true">{{ i + 1 }}</span>
+                }
+                <span class="popup__source-title popup__source-title--link"
+                  >{{ source.title
+                  }}<span class="popup__hidden"> ({{ ui().opensInNewTab }})</span></span
+                >
+                <svg
+                  class="popup__icon popup__icon--small"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M8 16L17 7M9 7h8v8" />
+                </svg>
+              </a>
+            } @else {
+              <span class="popup__source">
+                @if (sources().length > 1) {
+                  <span aria-hidden="true">{{ i + 1 }}</span>
+                }
+                <span class="popup__source-title">{{ source.title }}, {{ source.where }}</span>
+              </span>
+            }
+          </li>
+        }
+      </ol>
+    }
+  </div>
+</div>

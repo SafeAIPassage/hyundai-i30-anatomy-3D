@@ -1,0 +1,40 @@
+:host {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--z-scene);
+  width: 100%;
+  /* The largest height, so a phone's address bar never resizes the scene */
+  height: 100lvh;
+}
+
+.scene__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  /* The page always scrolls, also when a swipe starts on the scene */
+  touch-action: pan-y pinch-zoom;
+}
+.scene__canvas--ready {
+  opacity: 1;
+  transition: opacity 600ms var(--ease-calm);
+}
+
+/* The part of the screen that header, text and dock leave free. The page sets the values. */
+.scene__safe {
+  position: absolute;
+  top: var(--scene-top, min(5rem, 1rem + 64px));
+  right: var(--scene-right, var(--gutter));
+  bottom: calc(100lvh - 100svh + var(--dock-space) + var(--scene-text, 0px));
+  left: var(--scene-left, var(--gutter));
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.scene__message {
+  max-width: 32ch;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lead);
+  text-align: center;
+}

@@ -1,0 +1,7 @@
+<button type="button" class="skip-link" (click)="focusPage()">{{ texts().skipToContent }}</button>
+<header class="site-header">
+  <a class="site-header__brand" routerLink="/" lang="en">Car Anatomy</a>
+  <app-language-switch />
+</header>
+<app-dock />
+<main #page tabindex="-1"><router-outlet /></main>

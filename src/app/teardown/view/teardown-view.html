@@ -1,0 +1,131 @@
+<section #section class="teardown" aria-labelledby="teardown-title">
+  <div #track class="teardown__track" [style.--screens]="timeline().screens"></div>
+  <div
+    #panel
+    class="teardown__panel"
+    [class.teardown__panel--resting]="!opensPages()"
+    [class.teardown__panel--leaving]="leaving()"
+  >
+    <app-studio-scene
+      [content]="content"
+      [label]="texts().sceneLabel"
+      [messages]="messages()"
+      (stageReady)="onStageReady($event)"
+      (stageLost)="onStageLost()"
+    />
+    <div class="teardown__scrim" aria-hidden="true"></div>
+
+    <nav [attr.aria-label]="ui().goToStep">
+      <ol class="teardown__steps">
+        @for (step of steps(); track step.id; let i = $index) {
+          <li>
+            <button
+              type="button"
+              class="teardown__step"
+              [attr.aria-current]="i === captionIndex() ? 'step' : null"
+              (click)="goToStep(i)"
+            >
+              {{ step.text.title }}
+            </button>
+          </li>
+        }
+      </ol>
+    </nav>
+
+    <span #rem class="teardown__rem" aria-hidden="true"></span>
+    <ol
+      #captions
+      class="teardown__captions"
+      [class.teardown__captions--covered]="explorer()?.open() && explorer()?.docked()"
+    >
+      @for (step of steps(); track step.id; let i = $index, first = $first) {
+        <li
+          class="teardown__caption"
+          [class.teardown__caption--current]="captionsReady() && i === captionIndex()"
+        >
+          @if (first) {
+            <h1 #title id="teardown-title" class="teardown__title" tabindex="-1">
+              {{ step.text.title }}
+            </h1>
+          } @else {
+            <h2 class="teardown__heading">{{ step.text.title }}</h2>
+          }
+          <p class="teardown__sentence">{{ step.text.sentence }}</p>
+          @if (step.explorable) {
+            <!-- The list of parts says the same to screen readers -->
+            <p
+              class="teardown__explore"
+              [class.teardown__explore--known]="explorer()?.discovered()"
+              aria-hidden="true"
+            >
+              <svg class="teardown__explore-icon" viewBox="0 0 24 24" focusable="false">
+                <path d="M6 4l12 7.5-5.4 1.2L9.8 18z" />
+              </svg>
+              <span class="teardown__explore-mouse">{{ ui().pointAtParts }}</span>
+              <span class="teardown__explore-touch">{{ ui().tapParts }}</span>
+            </p>
+          }
+          @if (first) {
+            <span class="teardown__hint" data-decoration aria-hidden="true"></span>
+          }
+        </li>
+      }
+    </ol>
+
+    @if (parts().length) {
+      <div
+        #partList
+        role="group"
+        tabindex="-1"
+        class="teardown__parts"
+        [attr.aria-label]="ui().partsInStep"
+      >
+        @for (id of parts(); track id) {
+          <button
+            type="button"
+            class="teardown__step"
+            aria-haspopup="dialog"
+            [attr.data-part]="id"
+            [attr.aria-expanded]="isPinned(id)"
+            (focus)="explorer()?.previewFromList(id)"
+            (blur)="explorer()?.leaveList()"
+            (click)="pinFromList(id)"
+          >
+            {{ texts().parts[id].name }}
+          </button>
+        }
+      </div>
+    }
+
+    <div class="teardown__progress" aria-hidden="true">
+      <span #bar class="teardown__bar"></span>
+    </div>
+    <p class="teardown__status" role="status">{{ status() }}</p>
+  </div>
+  <!-- Outside the sticky panel, which would keep it below the header and the finale -->
+  @if (explorer(); as explorer) {
+    @if (explorer.open(); as part) {
+      @if (explorer.placement(); as placement) {
+        <app-part-popup
+          animate.leave="teardown__popup--leaving"
+          [part]="part"
+          [text]="texts().parts[part.id]"
+          [opens]="teardown().layout.parts[part.id].opens"
+          [placement]="placement"
+          [docked]="explorer.docked()"
+          (closed)="explorer.dismiss($event)"
+          (expandedChange)="explorer.setExpanded($event)"
+          (step)="explorer.step($event)"
+          (tabbedOut)="explorer.leaveByTab($event)"
+          (lookInside)="lookInside(part.id)"
+        />
+      }
+    }
+  }
+  <app-teardown-finale
+    [layout]="teardown().layout"
+    [texts]="texts()"
+    [crowded]="crowded()"
+    (reassemble)="reassemble()"
+  />
+</section>

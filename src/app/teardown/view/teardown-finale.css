@@ -1,0 +1,153 @@
+:host {
+  /* Slides over the lower edge of the scene */
+  position: relative;
+  z-index: var(--z-content);
+  display: block;
+  background: var(--color-stage);
+}
+
+.finale {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 100svh;
+  padding: var(--space-4) max(var(--gutter), env(safe-area-inset-right))
+    calc(var(--dock-space) + var(--space-3)) max(var(--gutter), env(safe-area-inset-left));
+}
+
+/* Only the button: it takes the place of the step text, and the parts stay in view above it */
+:host(.short) {
+  background: linear-gradient(to top, var(--color-stage) calc(100% - 32px), transparent);
+  pointer-events: none;
+}
+:host(.short) .finale {
+  min-height: calc(32px + max(var(--scene-text), var(--finale-text)) + var(--dock-space));
+  padding-block: 32px var(--dock-space);
+}
+:host(.short) .finale__button {
+  pointer-events: auto;
+}
+
+.finale__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 28px 0 22px;
+  border: 1px solid var(--color-edge);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background-color 200ms;
+}
+
+.finale__icon,
+.finale__arrow {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.finale__heading {
+  font-size: clamp(min(2rem, 9vw), 3.6vw, 3.25rem);
+  text-align: center;
+}
+
+.finale__cards {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 60rem;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The way forward leads, the way back follows */
+.finale__cards + .finale__button {
+  margin-top: var(--space-4);
+}
+
+.finale__card {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-edge);
+  border-radius: 28px;
+  background: var(--color-surface);
+  text-decoration: none;
+  transition: background-color 200ms;
+}
+.finale__picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--color-stage);
+}
+.finale__text {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px var(--space-2);
+  align-items: center;
+  padding: 20px 24px 24px;
+}
+.finale__name {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.finale__sentence {
+  grid-row: 2;
+  color: var(--color-text-muted);
+}
+.finale__arrow {
+  grid-row: 1 / 3;
+  grid-column: 2;
+}
+
+@media (hover: hover) {
+  .finale__button:hover,
+  .finale__card:hover {
+    background: #38383b;
+  }
+}
+
+@media (min-width: 700px) {
+  .finale__cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Text beside the scene, as in teardown-view.css: the button stands below it, or in its place */
+@media ((min-width: 900px) and (min-aspect-ratio: 5/4)),
+  (min-width: 560px) and (max-height: 480px) {
+  :host(.short) {
+    background-image: none;
+    background-color: transparent;
+  }
+  /* Covers the text column only, never the parts beside it */
+  :host(.short.crowded) {
+    background: linear-gradient(to top, var(--color-stage) calc(100% - 32px), transparent) no-repeat
+      0 0 / var(--text-end) 100%;
+  }
+  :host(.short) .finale {
+    justify-items: start;
+  }
+}
+@media (min-width: 560px) and (max-height: 480px) {
+  :host(.short) .finale__button {
+    min-height: var(--target-min);
+  }
+}

@@ -1,0 +1,22 @@
+<div
+  class="switch"
+  role="group"
+  [attr.aria-label]="texts().language"
+  data-keeps-popup
+  (pointerenter)="language.preparePolish()"
+  (pointerdown)="language.preparePolish()"
+  (focusin)="language.preparePolish()"
+>
+  @for (option of options; track option.id) {
+    <button
+      type="button"
+      class="switch__button"
+      [lang]="option.id"
+      [attr.aria-label]="option.short + ', ' + option.name"
+      [attr.aria-pressed]="option.id === language.current()"
+      (click)="language.use(option.id)"
+    >
+      <span class="switch__letters">{{ option.short }}</span>
+    </button>
+  }
+</div>

@@ -1,0 +1,54 @@
+:host {
+  display: block;
+}
+main {
+  min-height: 100svh;
+}
+/* Receives focus only from the script, so the ring would circle the whole page */
+main:focus-visible {
+  outline: none;
+}
+
+.site-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-header);
+  padding: max(var(--space-2), env(safe-area-inset-top))
+    max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left));
+  /* The empty part of the bar must not block the scene behind it */
+  pointer-events: none;
+}
+.site-header__brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-min);
+  /* Leaves room for the language switch. Very large text breaks into two lines. */
+  max-width: calc(100% - 124px);
+  min-height: var(--target-min);
+  font-weight: 600;
+  line-height: 1.1;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.skip-link {
+  position: fixed;
+  top: max(var(--space-2), env(safe-area-inset-top));
+  left: max(var(--space-2), env(safe-area-inset-left));
+  z-index: var(--z-skip-link);
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-text);
+  color: var(--color-stage);
+  font-weight: 600;
+  cursor: pointer;
+}
+.skip-link:not(:focus) {
+  opacity: 0;
+  pointer-events: none;
+}

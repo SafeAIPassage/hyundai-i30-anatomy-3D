@@ -1,0 +1,23 @@
+<nav #dock class="dock" [attr.aria-label]="texts().navigation">
+  <ul
+    class="dock__list"
+    [class.dock__list--placed]="activeIndex() >= 0"
+    [style.--active-index]="activeIndex()"
+  >
+    @for (tab of tabs; track tab.path; let i = $index) {
+      <li>
+        <a
+          class="dock__tab"
+          [routerLink]="tab.path"
+          [attr.aria-label]="texts().dock[tab.id].name"
+          [attr.aria-current]="i === activeIndex() ? 'page' : null"
+        >
+          <svg class="dock__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path [attr.d]="tab.icon" />
+          </svg>
+          <span>{{ texts().dock[tab.id].label }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</nav>

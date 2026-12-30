@@ -1,0 +1,38 @@
+<div class="finale">
+  @if (cards().length) {
+    <h2 class="finale__heading">{{ ui().lookInside }}</h2>
+    <ul class="finale__cards">
+      @for (card of cards(); track card.path) {
+        <li>
+          <a class="finale__card" [routerLink]="card.path">
+            @if (card.picture) {
+              <!-- Decorative: the name stands right below -->
+              <img
+                class="finale__picture"
+                [src]="card.picture"
+                alt=""
+                width="960"
+                height="720"
+                loading="lazy"
+              />
+            }
+            <div class="finale__text">
+              <h3 class="finale__name">{{ card.name }}</h3>
+              <span class="finale__sentence">{{ card.sentence }}</span>
+              <svg class="finale__arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </div>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+
+  <button type="button" class="finale__button" (click)="reassemble.emit()">
+    <svg class="finale__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 19V5M6 11l6-6 6 6" />
+    </svg>
+    {{ ui().reassemble }}
+  </button>
+</div>
